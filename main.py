@@ -7,6 +7,11 @@ from fastapi import FastAPI
 from app.agent.agent import Agent
 from app.api.router import router as api_router
 from app.controllers.chat_controller import ChatController
+from app.core.exceptions import AppError
+from app.handlers.exception_handler import (
+    app_error_handler,
+    unexpected_error_handler,
+)
 from app.providers.gemini.provider import GeminiProvider
 from app.providers.manager import ProviderManager
 
@@ -18,7 +23,7 @@ async def lifespan(app: FastAPI):
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("Gemini api key not found")
-    provider = GeminiProvider(api_key, "gemini-3.5-flash-lite")
+    provider = GeminiProvider(api_key, "gemini-3.8-flash")
     provider_manager = ProviderManager(provider)
     agent = Agent()
 
@@ -29,3 +34,6 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(api_router)
+
+app.add_exception_handler(AppError, app_error_handler)
+app.add_exception_handler(Exception, unexpected_error_handler)
