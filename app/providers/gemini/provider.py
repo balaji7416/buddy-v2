@@ -21,7 +21,7 @@ class GeminiProvider:
         except TimeoutError as exc:
             raise ProviderTimeoutError("Gemini request timed out") from exc
         except errors.APIError as exc:
-            status = getattr(exc, "status_code", None)
+            status = getattr(exc, "code", None)
             if status in (503,):
                 raise ProviderUnavailableError(
                     "Gemini is currently unavailable"
