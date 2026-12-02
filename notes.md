@@ -32,6 +32,10 @@ app/
 ├── definition.py
 └── service.py
 
-- definition.py: describes exposed tool
-- schemas.py: describes the internal pydantic models and argument structures
+- definition.py: describes tool definitions for the LLM
+- tools.py: the tools accessed
 - service.py: actual implementation
+
+- executor/dispatcher: user permission to invoke the tool
+- tool: particular distination acceptable
+- service: can the filesystem perform the operation

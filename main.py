@@ -14,6 +14,8 @@ from app.handlers.exception_handler import (
 )
 from app.providers.gemini.provider import GeminiProvider
 from app.providers.manager import ProviderManager
+from app.tools.executor import ToolExecutor
+from app.tools.registry import registry
 
 load_dotenv()
 
@@ -23,9 +25,13 @@ async def lifespan(app: FastAPI):
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("Gemini api key not found")
-    provider = GeminiProvider(api_key, "gemini-3.8-flash")
+
+    tool_definitions = registry.get_all_definitions()
+    tool_executor = ToolExecutor(registry)
+    agent = Agent(tool_executor, 10)
+
+    provider = GeminiProvider(api_key, "gemini-3.5-flash-lite", tool_definitions)
     provider_manager = ProviderManager(provider)
-    agent = Agent()
 
     app.state.chat_controller = ChatController(provider_manager, agent)
 
