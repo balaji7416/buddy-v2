@@ -16,6 +16,7 @@ class GeminiProvider:
     def __init__(
         self, api_key: str, model: str, tool_definitions: list[ToolDefinition]
     ):
+
         self.client = genai.Client(api_key=api_key).aio
         self.model = model
 
