@@ -13,6 +13,7 @@ from app.handlers.exception_handler import (
     unexpected_error_handler,
 )
 from app.providers.gemini.provider import GeminiProvider
+from app.providers.groq.provider import GroqProvider
 from app.providers.manager import ProviderManager
 from app.tools.executor import ToolExecutor
 from app.tools.registry import registry
@@ -22,17 +23,20 @@ load_dotenv()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    api_key = os.getenv("GEMINI_API_KEY")
+    api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
-        raise RuntimeError("Gemini api key not found")
+        raise RuntimeError("Groq api key not found")
 
     tool_definitions = registry.get_all_definitions()
     tool_executor = ToolExecutor(registry)
     agent = Agent(tool_executor, 10)
 
-    provider = GeminiProvider(api_key, "gemini-3.5-flash-lite", tool_definitions)
+    provider = GroqProvider(
+        api_key=api_key,
+        model="openai/gpt-oss-20b",
+        tool_definitions=tool_definitions,
+    )
     provider_manager = ProviderManager(provider)
-
     app.state.chat_controller = ChatController(provider_manager, agent)
 
     yield
