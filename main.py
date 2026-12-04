@@ -47,3 +47,18 @@ app.include_router(api_router)
 
 app.add_exception_handler(AppError, app_error_handler)
 app.add_exception_handler(Exception, unexpected_error_handler)
+
+if __name__ == "__main__":
+    from pathlib import Path
+
+    import uvicorn
+
+    sandbox_path = Path(__file__).parent / "sandbox"
+
+    uvicorn.run(
+        "main:app",
+        host="127.0.0.1",
+        port=8000,
+        reload=True,
+        reload_excludes=[str(sandbox_path)],
+    )
