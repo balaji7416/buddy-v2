@@ -1,4 +1,10 @@
-from app.tools.filesystem.tools import CreateFileTool
+from app.tools.filesystem.tools import (
+    CreateFileTool,
+    CreateFolderTool,
+    RemoveEmptyFolderTool,
+    RemoveFileTool,
+    RemoveFolderTool,
+)
 
 
 class ToolRegistry:
@@ -17,3 +23,7 @@ class ToolRegistry:
 
 registry = ToolRegistry()
 registry.register(CreateFileTool())
+registry.register(CreateFolderTool())
+registry.register(RemoveFileTool())
+registry.register(RemoveEmptyFolderTool())
+registry.register(RemoveFolderTool())
