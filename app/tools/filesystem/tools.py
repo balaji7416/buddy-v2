@@ -2,13 +2,17 @@ from app.tools.filesystem import service
 from app.tools.filesystem.definitions import (
     CreateFileArgs,
     CreateFolderArgs,
+    ListDirectoryArgs,
     RemoveFileArgs,
     RemoveFolderArgs,
+    ReadFileArgs,
     create_file_definition,
     create_folder_definition,
+    list_directory_definition,
     remove_empty_folder_definition,
     remove_file_definition,
     remove_folder_definition,
+    read_file_definition,
 )
 from app.tools.filesystem.security import resolve_sandbox_path
 from app.tools.models import BaseTool, ToolCall, ToolResult
@@ -189,4 +193,74 @@ class RemoveFolderTool(BaseTool):
         except OSError:
             return error_tool_result(
                 call.id, "An unexpected filesystem error occurred. "
+            )
+
+
+class ListDirectoryTool(BaseTool):
+    definition = list_directory_definition
+
+    async def execute(self, call: ToolCall) -> ToolResult:
+        args = ListDirectoryArgs.model_validate(call.args)
+
+        try:
+            requested_path = resolve_sandbox_path(args.path)
+            if not requested_path.is_dir():
+                raise NotADirectoryError(f"{requested_path} is not a directory")
+            result = service.list_directory(
+                requested_path, args.include_hidden, args.recursive
+            )
+            return ToolResult(
+                call_id=call.id,
+                success=True,
+                data=result,
+                message="Directory contents listed successfully.",
+            )
+        except ValueError as exc:
+            return error_tool_result(call.id, str(exc))
+        except NotADirectoryError:
+            return error_tool_result(call.id, "The requested path is not a directory.")
+        except OSError:
+            return error_tool_result(
+                call.id, "An unexpected filesystem error occurred."
+            )
+
+
+class ReadFileTool(BaseTool):
+    definition = read_file_definition
+
+    async def execute(self, call: ToolCall) -> ToolResult:
+        try:
+            args = ReadFileArgs.model_validate(call.args)
+            requested_path = resolve_sandbox_path(args.path)
+            print("TOOL CALL ARGS:", call.args)
+            print("END LINE: ", args.end_line)
+
+            result = service.read_file(
+                path=requested_path,
+                start_line=args.start_line,
+                end_line=args.end_line,
+            )
+
+            print(f"result: {result}")
+
+            return ToolResult(
+                call_id=call.id,
+                success=True,
+                data=result,
+                message="File read successfully.",
+            )
+
+        except ValueError as exc:
+            return error_tool_result(call.id, str(exc))
+        except UnicodeDecodeError:
+            return error_tool_result(call.id, "The file is not alid UTF-8 text.")
+        except FileNotFoundError:
+            return error_tool_result(call.id, "The requested file was not found.")
+        except IsADirectoryError:
+            return error_tool_result(
+                call.id, "The requested path is a directory, not a file."
+            )
+        except OSError:
+            return error_tool_result(
+                call.id, "An unexpected filesystem error occurred."
             )

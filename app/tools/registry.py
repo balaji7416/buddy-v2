@@ -1,9 +1,11 @@
 from app.tools.filesystem.tools import (
     CreateFileTool,
     CreateFolderTool,
+    ListDirectoryTool,
     RemoveEmptyFolderTool,
     RemoveFileTool,
     RemoveFolderTool,
+    ReadFileTool,
 )
 
 
@@ -27,3 +29,5 @@ registry.register(CreateFolderTool())
 registry.register(RemoveFileTool())
 registry.register(RemoveEmptyFolderTool())
 registry.register(RemoveFolderTool())
+registry.register(ListDirectoryTool())
+registry.register(ReadFileTool())
