@@ -1,11 +1,12 @@
+from app.tools.applications.tools import OpenApplicationTool
 from app.tools.filesystem.tools import (
     CreateFileTool,
     CreateFolderTool,
     ListDirectoryTool,
+    ReadFileTool,
     RemoveEmptyFolderTool,
     RemoveFileTool,
     RemoveFolderTool,
-    ReadFileTool,
 )
 
 
@@ -31,3 +32,6 @@ registry.register(RemoveEmptyFolderTool())
 registry.register(RemoveFolderTool())
 registry.register(ListDirectoryTool())
 registry.register(ReadFileTool())
+
+
+registry.register(OpenApplicationTool())
