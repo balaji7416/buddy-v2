@@ -1,3 +1,7 @@
+from app.tools.applications.manager import (
+    ApplicationManager,
+    WindowsApplicationDiscovery,
+)
 from app.tools.applications.tools import OpenApplicationTool
 from app.tools.filesystem.tools import (
     CreateFileTool,
@@ -15,13 +19,13 @@ class ToolRegistry:
         self._tools = {}
 
     def register(self, tool):
-        self._tools[tool.definition.name] = tool
+        self._tools[tool.get_definition().name] = tool
 
     def get(self, name):
         return self._tools.get(name)
 
     def get_all_definitions(self):
-        return [tool.definition for tool in self._tools.values()]
+        return [tool.get_definition() for tool in self._tools.values()]
 
 
 registry = ToolRegistry()
@@ -34,4 +38,8 @@ registry.register(ListDirectoryTool())
 registry.register(ReadFileTool())
 
 
-registry.register(OpenApplicationTool())
+application_discovery = WindowsApplicationDiscovery()
+application_manager = ApplicationManager(application_discovery)
+application_manager.initialize()
+
+registry.register(OpenApplicationTool(application_manager))
