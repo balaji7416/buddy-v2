@@ -2,7 +2,7 @@ from app.tools.applications.manager import (
     ApplicationManager,
     WindowsApplicationDiscovery,
 )
-from app.tools.applications.tools import OpenApplicationTool
+from app.tools.applications.tools import CloseApplicationTool, OpenApplicationTool
 from app.tools.filesystem.tools import (
     CreateFileTool,
     CreateFolderTool,
@@ -43,3 +43,4 @@ application_manager = ApplicationManager(application_discovery)
 application_manager.initialize()
 
 registry.register(OpenApplicationTool(application_manager))
+registry.register(CloseApplicationTool(application_manager))
