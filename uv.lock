@@ -6,6 +6,13 @@ resolution-markers = [
     "python_full_version < '3.14'",
 ]
 
+[manifest]
+members = [
+    "buddy-backend",
+    "buddy-contracts",
+    "buddy-windows-agent",
+]
+
 [[package]]
 name = "agent-detector"
 version = "2.0.0"
@@ -47,43 +54,79 @@ wheels = [
 ]
 
 [[package]]
-name = "buddy-v2"
+name = "buddy-backend"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "backend" }
 dependencies = [
+    { name = "buddy-contracts" },
     { name = "fastapi", extra = ["standard"] },
     { name = "google-genai" },
     { name = "groq" },
-    { name = "psutil" },
+    { name = "httpx" },
     { name = "pydantic-settings" },
     { name = "python-dotenv" },
-    { name = "pywin32" },
 ]
 
 [package.dev-dependencies]
 dev = [
-    { name = "httpx" },
     { name = "pytest" },
     { name = "ruff" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "buddy-contracts", editable = "shared" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.165.0" },
     { name = "google-genai", specifier = ">=3.6.1" },
     { name = "groq", specifier = ">=1.7.0" },
-    { name = "psutil", specifier = ">=7.2.2" },
+    { name = "httpx", specifier = ">=0.29.0" },
     { name = "pydantic-settings", specifier = ">=2.16.3" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
-    { name = "pywin32", specifier = ">=312" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "httpx", specifier = ">=0.29.0" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.6" },
 ]
+
+[[package]]
+name = "buddy-contracts"
+version = "0.1.0"
+source = { editable = "shared" }
+dependencies = [
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pydantic", specifier = ">=2.0" }]
+
+[[package]]
+name = "buddy-windows-agent"
+version = "0.1.0"
+source = { editable = "device_agents/windows" }
+dependencies = [
+    { name = "buddy-contracts" },
+    { name = "fastapi", extra = ["standard"] },
+    { name = "psutil" },
+    { name = "pywin32", marker = "sys_platform == 'win32'" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "buddy-contracts", editable = "shared" },
+    { name = "fastapi", extras = ["standard"], specifier = ">=0.165.0" },
+    { name = "psutil", specifier = ">=7.2.2" },
+    { name = "pywin32", marker = "sys_platform == 'win32'", specifier = ">=312" },
+]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=9.2.0" }]
 
 [[package]]
 name = "certifi"

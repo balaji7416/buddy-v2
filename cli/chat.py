@@ -15,17 +15,10 @@ async def send_message(message: str) -> str:
             "/chat",
             json={"text": message},
         )
-        print(f"[DEBUG] HTTP status: {response.status_code}")
-        print(f"[DEBUG] Response body: {response.text!r}")
 
         response.raise_for_status()
 
         data = response.json()
-
-        print(f"[DEBUG] Response type: {type(data)}")
-        print(
-            f"[DEBUG] Response keys: {list(data.keys()) if isinstance(data, dict) else 'Not a dict'}"
-        )
 
         return data["text"]
 

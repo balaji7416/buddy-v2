@@ -1,24 +1,7 @@
-[project]
-name = "buddy-v2"
-version = "0.1.0"
-requires-python = ">=3.13"
-dependencies = [
-    "fastapi[standard]>=0.165.0",
-    "google-genai>=3.6.1",
-    "groq>=1.7.0",
-    "psutil>=7.2.2",
-    "pydantic-settings>=2.16.3",
-    "python-dotenv>=1.2.4",
-    "pywin32>=312",
-]
 
-[dependency-groups]
-dev = [
-    "httpx>=0.29.0",
-    "pytest>=9.2.0",
-    "ruff>=0.17.6",
+[tool.uv.workspace]
+members = [
+    "backend",
+    "device_agents/windows",
+    "shared",
 ]
-
-[tool.pytest.ini_options]
-pythonpath = ["."]
-testpaths = ["tests"]
