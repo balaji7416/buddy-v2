@@ -5,6 +5,7 @@ from app.agent.agent import Agent
 from app.api.router import router as api_router
 from app.controllers.chat_controller import ChatController
 from app.core.exceptions import AppError
+from app.db.session import create_db_engine, create_session_factory
 from app.devices.client import DeviceClient
 from app.devices.manager import DeviceManager
 from app.handlers.exception_handler import (
@@ -17,6 +18,7 @@ from app.providers.manager import ProviderManager
 from app.tools.executor import ToolExecutor
 from dotenv import load_dotenv
 from fastapi import FastAPI
+from sqlalchemy import text
 
 load_dotenv()
 
@@ -26,6 +28,19 @@ async def lifespan(app: FastAPI):
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
         raise RuntimeError("Groq api key not found")
+    database_url = os.getenv("DATABASE_URL")
+
+    if not database_url:
+        raise RuntimeError("Database URL not found")
+
+    engine = create_db_engine(database_url)
+    app.state.db_engine = engine
+
+    app.state.db_session_factory = create_session_factory(engine)
+
+    async with engine.connect() as connection:
+        result = await connection.execute(text("select version()"))
+        print(result.scalar())
 
     device_manager = DeviceManager()
 
@@ -59,6 +74,7 @@ async def lifespan(app: FastAPI):
     finally:
         await provider.close()
         await device_manager.close()
+        await engine.dispose()
 
 
 app = FastAPI(lifespan=lifespan)
