@@ -2,12 +2,11 @@ import os
 from contextlib import asynccontextmanager
 
 from app.agent.agent import Agent
-from app.api.router import router as api_router
-from app.controllers.chat_controller import ChatController
 from app.core.exceptions import AppError
 from app.db.session import create_db_engine, create_session_factory
 from app.devices.client import DeviceClient
 from app.devices.manager import DeviceManager
+from app.features.chat.controller import ChatController
 from app.handlers.exception_handler import (
     app_error_handler,
     unexpected_error_handler,
@@ -15,6 +14,7 @@ from app.handlers.exception_handler import (
 from app.providers.gemini.provider import GeminiProvider
 from app.providers.groq.provider import GroqProvider
 from app.providers.manager import ProviderManager
+from app.router import router as api_router
 from app.tools.executor import ToolExecutor
 from dotenv import load_dotenv
 from fastapi import FastAPI

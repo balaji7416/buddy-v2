@@ -1,4 +1,4 @@
-from app.api.schema.chat import ChatRequest, ChatResponse
+from app.features.chat.schema import ChatRequest, ChatResponse
 
 
 class ChatController:

@@ -1,7 +1,6 @@
-from app.api.schema.chat import ChatRequest, ChatResponse
 from fastapi import APIRouter, Request
 
-# from app.controllers.chat_controller import chat_controller
+from app.features.chat.schema import ChatRequest, ChatResponse
 
 router = APIRouter()
 
