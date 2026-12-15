@@ -26,3 +26,20 @@ class AgentError(AppError):
 
 class AgentExecutionError(AgentError):
     pass
+
+
+# Authentication Errors
+class AuthError(AppError):
+    pass
+
+
+class InvalidCredentialsError(AuthError):
+    pass
+
+
+class EmailAlreadyRegisteredError(AuthError):
+    pass
+
+
+class UserNotFoundError(AuthError):
+    pass
