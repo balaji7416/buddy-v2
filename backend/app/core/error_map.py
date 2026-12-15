@@ -1,8 +1,12 @@
 from app.core.exceptions import (
     AgentError,
+    AuthError,
+    EmailAlreadyRegisteredError,
+    InvalidCredentialsError,
     ProviderError,
     ProviderTimeoutError,
     ProviderUnavailableError,
+    UserNotFoundError,
 )
 
 ERROR_MAP = {
@@ -25,5 +29,20 @@ ERROR_MAP = {
         502,
         "AGENT_ERROR",
         "An erorr occured while agent performing it's task",
+    ),
+    InvalidCredentialsError: (
+        401,
+        "INVALID_CREDENTIALS",
+        "Invalid email or password.",
+    ),
+    EmailAlreadyRegisteredError: (
+        409,
+        "EMAIL_ALREADY_REGISTERED",
+        "An account with this email already exists.",
+    ),
+    UserNotFoundError: (
+        404,
+        "USER_NOT_FOUND",
+        "there's no user registered with provided credentials.",
     ),
 }
