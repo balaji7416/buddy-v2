@@ -1,6 +1,6 @@
 import os
 from datetime import datetime, timedelta, timezone
-
+from typing import Any
 import jwt
 from pwdlib import PasswordHash
 
@@ -9,13 +9,20 @@ ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
 
-def create_access_token(user_id: str) -> str:
+def create_access_token(
+    subject: str,
+    token_type: str = "user",
+    expires_delta: timedelta | None = None,
+    extra_claims: dict[str, Any] | None = None,
+) -> str:
     now = datetime.now(timezone.utc)
 
     payload = {
-        "sub": user_id,
+        **(extra_claims or {}),
+        "sub": subject,
+        "type": token_type,
         "iat": now,
-        "exp": now + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+        "exp": now + (expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)),
     }
 
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)

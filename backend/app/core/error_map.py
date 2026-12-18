@@ -7,6 +7,7 @@ from app.core.exceptions import (
     ProviderTimeoutError,
     ProviderUnavailableError,
     UserNotFoundError,
+    InvalidDeviceCredentialsError,
 )
 
 ERROR_MAP = {
@@ -44,5 +45,10 @@ ERROR_MAP = {
         404,
         "USER_NOT_FOUND",
         "there's no user registered with provided credentials.",
+    ),
+    InvalidDeviceCredentialsError: (
+        401,
+        "INVALID_DEVICE_CREDENTIALS",
+        "Invalid device credentials.",
     ),
 }
