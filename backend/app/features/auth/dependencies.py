@@ -32,6 +32,9 @@ async def get_current_user(
 
     try:
         payload = decode_access_token(credentials.credentials)
+        if payload.get("type") != "user":
+            raise unauthorized
+
         user_id = UUID(payload["sub"])
     except (jwt.InvalidTokenError, KeyError, TypeError, ValueError) as exc:
         raise unauthorized from exc

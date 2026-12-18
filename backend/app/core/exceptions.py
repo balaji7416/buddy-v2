@@ -43,3 +43,12 @@ class EmailAlreadyRegisteredError(AuthError):
 
 class UserNotFoundError(AuthError):
     pass
+
+
+# Device Errors
+class DeviceError:
+    pass
+
+
+class InvalidDeviceCredentialsError(DeviceError):
+    pass
