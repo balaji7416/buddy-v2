@@ -12,4 +12,4 @@ async def chat(
     request: ChatRequest, http_request: Request, user: User = Depends(get_current_user)
 ) -> ChatResponse:
     controller = http_request.app.state.chat_controller
-    return await controller.handle_chat(request)
+    return await controller.handle_chat(request, user_id=str(user.id))

@@ -8,25 +8,30 @@ from groq import AsyncGroq
 
 class GroqProvider:
     def __init__(
-        self, api_key: str, model: str, tool_definitions: list[ToolDefinition]
+        self,
+        api_key: str,
+        model: str,
     ):
         self.client = AsyncGroq(api_key=api_key)
         self.model = model
         self.adapter = GroqAdapter()
-        self.tools = [
-            self.adapter.to_groq_tool_definition(definition)
-            for definition in tool_definitions
-        ]
 
-    async def generate(self, memory: AgentTaskMemory) -> LLMResponse:
+    async def generate(
+        self,
+        memory: AgentTaskMemory,
+        tool_definitions: list[ToolDefinition],
+    ) -> LLMResponse:
         try:
             messages = self.adapter.to_groq_context(memory)
-
+            tools = [
+                self.adapter.to_groq_tool_definition(definition)
+                for definition in tool_definitions
+            ]
             response = await self.client.chat.completions.create(
                 model=self.model,
                 messages=messages,
-                tools=self.tools,
-                tool_choice="auto",
+                tools=tools or None,
+                tool_choice="auto" if tools else "none",
             )
             response_message = response.choices[0].message
             tool_calls = [
