@@ -18,7 +18,11 @@ class DeviceController:
     async def register_device(
         self, data: DeviceRegisterRequest, user_id: uuid.UUID
     ) -> DeviceRegisterResponse:
-        device, credential = await self.service.register_device(data, user_id)
+        device, credential = await self.service.register_device(
+            user_id=user_id,
+            name=data.name,
+            platform=data.platform,
+        )
 
         return DeviceRegisterResponse(
             id=device.id,
@@ -32,8 +36,8 @@ class DeviceController:
         data: DeviceAuthenticateRequest,
     ) -> DeviceAuthenticateResponse:
         device: Device = await self.service.authenticate_device(
-            data.device_id,
-            data.credential,
+            device_id=data.device_id,
+            credential=data.credential,
         )
 
         access_token = create_access_token(

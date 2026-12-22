@@ -4,14 +4,12 @@ from contextlib import asynccontextmanager
 from app.agent.agent import Agent
 from app.core.exceptions import AppError
 from app.db.session import create_db_engine, create_session_factory
-from app.devices.client import DeviceClient
 from app.devices.manager import DeviceManager
 from app.features.chat.controller import ChatController
 from app.handlers.exception_handler import (
     app_error_handler,
     unexpected_error_handler,
 )
-from app.providers.gemini.provider import GeminiProvider
 from app.providers.groq.provider import GroqProvider
 from app.providers.manager import ProviderManager
 from app.router import router as api_router
@@ -43,37 +41,27 @@ async def lifespan(app: FastAPI):
         print(result.scalar())
 
     device_manager = DeviceManager()
+    app.state.device_manager = device_manager
 
-    windows_client = DeviceClient(
-        base_url="http://127.0.0.1:8001",
-    )
-
-    await device_manager.register(
-        device_id="windows-laptop", name="my windows laptop", client=windows_client
-    )
-
-    tool_definitions = device_manager.get_tool_definitions()
     tool_executor = ToolExecutor(device_manager)
-
     agent = Agent(tool_executor, 10)
 
     provider = GroqProvider(
         api_key=api_key,
         model="openai/gpt-oss-20b",
-        tool_definitions=tool_definitions,
     )
 
     provider_manager = ProviderManager(provider)
     app.state.chat_controller = ChatController(
         provider_manager,
         agent,
+        device_manager,
     )
 
     try:
         yield
     finally:
         await provider.close()
-        await device_manager.close()
         await engine.dispose()
 
 

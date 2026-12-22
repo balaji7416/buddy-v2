@@ -1,25 +1,31 @@
-from contextlib import asynccontextmanager
+import asyncio
+import os
 
-import uvicorn
-from app.api.routes import router
+from app.agent import WindowsAgent
 from app.tools.registry import create_registry
-from fastapi import FastAPI
+from dotenv import load_dotenv
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    app.state.registry = create_registry()
-    yield
+async def main():
+    load_dotenv()
 
+    backend_url = os.getenv(
+        "BUDDY_BACKEND_URL",
+        "ws://127.0.0.1:8000/devices/connect",
+    )
 
-app = FastAPI(lifespan=lifespan)
+    device_token = os.environ["BUDDY_DEVICE_TOKEN"]
 
-app.include_router(router)
+    registry = create_registry()
+
+    agent = WindowsAgent(
+        backend_url=backend_url,
+        device_token=device_token,
+        registry=registry,
+    )
+
+    await agent.connect()
 
 
 if __name__ == "__main__":
-    uvicorn.run(
-        app,
-        host="127.0.0.1",
-        port=8001,
-    )
+    asyncio.run(main())

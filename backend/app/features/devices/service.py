@@ -62,3 +62,16 @@ class DeviceService:
             raise InvalidDeviceCredentialsError("Invalid device credentials.")
 
         return device
+
+    async def get_registered_device(
+        self,
+        device_id: uuid.UUID,
+        user_id: uuid.UUID,
+    ) -> Device | None:
+        result = await self.session.execute(
+            select(Device).where(
+                Device.id == device_id,
+                Device.user_id == user_id,
+            )
+        )
+        return result.scalar_one_or_none()
