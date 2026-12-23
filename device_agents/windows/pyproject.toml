@@ -10,6 +10,8 @@ dependencies = [
     "buddy-contracts",
     "websockets>=17.4",
     "python-dotenv>=1.2.4",
+    "httpx>=0.29.0",
+    "keyring>=25.7.0",
 ]
 
 [dependency-groups]

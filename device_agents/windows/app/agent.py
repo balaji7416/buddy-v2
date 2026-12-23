@@ -26,6 +26,7 @@ class WindowsAgent:
             self.backend_url,
             additional_headers=headers,
         ) as websocket:
+            print("agent connected to buddy server")
             await websocket.send(
                 json.dumps(
                     {
