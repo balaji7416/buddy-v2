@@ -4,4 +4,5 @@ members = [
     "backend",
     "device_agents/windows",
     "shared",
+    "cli",
 ]
